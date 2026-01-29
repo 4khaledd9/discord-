@@ -1,0 +1,57 @@
+// ====== Express keep-alive ======
+const express = require("express");
+const app = express();
+
+app.get("/", (req, res) => res.send("The Bot On Fire"));
+app.listen(3000, () => console.log("Server running"));
+
+// ====== Requires (outside loop) ======
+const Discord = require("discord.js-selfbot-v13");
+const { ReplitKill } = require("replit-kill");
+
+// ====== Tokens ======
+if (!process.env.TOKEN) {
+  console.error("TOKEN env variable is missing");
+  process.exit(1);
+}
+
+const tokens = process.env.TOKEN.split(",");
+
+// ====== Loop tokens ======
+tokens.forEach(async (token) => {
+  const client = new Discord.Client({ intents: 32767 });
+
+  ReplitKill({
+    Client: client,
+    Time: 10000
+  });
+
+  client.on("ready", async () => {
+    console.log(`Logged in as ${client.user.tag}`);
+
+    let channel;
+    try {
+      channel = await client.channels.fetch("1396534647772545235");
+    } catch (err) {
+      console.error("Failed to fetch channel:", err.message);
+      return;
+    }
+
+    let i = 0;
+
+    setInterval(async () => {
+      try {
+        await channel.send({
+          content: `${i} jsjsjsjejsjsjjsjjnddjxjdnejxudjejddsjjs`
+        });
+        i++;
+      } catch (err) {
+        console.error("Send failed:", err.message);
+      }
+    }, 4000);
+  });
+
+  client.login(token).catch(err => {
+    console.error("Login failed for token:", err.message);
+  });
+});
